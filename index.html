@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061225">
+<title>JARVIS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 32%,#103a68 0,#07182e 38%,#030812 78%);color:#eaf6ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:850px;margin:auto;padding:24px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1c5b91;padding:8px 0 18px}
+h1{margin:0;letter-spacing:.18em;color:#66d9ff;font-size:clamp(28px,6vw,44px);text-shadow:0 0 18px #168bff}
+.status{font-size:12px;color:#6ef0b0;letter-spacing:.12em}
+.core{width:190px;height:190px;margin:34px auto 24px;border:2px solid #24baff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 20px #087dce, inset 0 0 28px #087dce;position:relative}
+.core:before,.core:after{content:"";position:absolute;inset:12px;border:1px dashed #65dfff;border-radius:50%;animation:spin 18s linear infinite}
+.core:after{inset:27px;border-style:solid;opacity:.45;animation-direction:reverse}
+.core span{font-size:28px;font-weight:700;letter-spacing:.12em;color:#8ceaff;text-shadow:0 0 16px #00aaff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel{background:#08182be8;border:1px solid #17649b;border-radius:18px;padding:16px;box-shadow:0 0 24px #0065a522}
+#log{min-height:130px;max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:11px 13px;border-radius:12px;line-height:1.4;white-space:pre-wrap}
+.jarvis{background:#0c2944;border:1px solid #1a689d}
+.user{background:#123c5e;align-self:flex-end;max-width:90%}
+.controls{display:flex;gap:10px;margin-top:14px}
+input{flex:1;min-width:0;background:#031020;color:white;border:1px solid #276b9a;border-radius:12px;padding:14px;font-size:16px}
+button{border:1px solid #39bfff;background:#0b4771;color:white;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:650}
+#mic{width:100%;margin-top:10px;background:linear-gradient(90deg,#07528a,#087eaa)}
+.note{font-size:12px;line-height:1.5;color:#a9c9df;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>JARVIS</h1><div class="status">● INTERFACE ONLINE</div></header>
+<div class="core"><span>J.A.R.V.I.S.</span></div>
+<section class="panel">
+  <div id="log" aria-live="polite">
+    <div class="msg jarvis">Hello. I am JARVIS. Type a message or tap the microphone to test voice input.</div>
+  </div>
+  <form id="form" class="controls">
+    <input id="message" autocomplete="off" placeholder="Ask JARVIS something…" aria-label="Message">
+    <button type="submit">Send</button>
+  </form>
+  <button id="mic">🎙 Talk to JARVIS</button>
+  <p class="note">Voice input depends on Safari support and microphone permission. This starter tests speaking and listening; its AI brain has not been connected yet. Keep this page open while testing.</p>
+</section>
+</main>
+<script>
+const log=document.getElementById('log'), input=document.getElementById('message');
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function speak(text){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1; speechSynthesis.speak(u);}}
+async function send(text){text=text.trim();if(!text)return;add(text,'user');input.value='';try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const data=await r.json();const reply=data.reply||data.error||'I could not process that.';add(reply,'jarvis');speak(reply);}catch(e){const reply='I cannot reach the JARVIS server yet. Please make sure the app server is running.';add(reply,'jarvis');speak(reply);}}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();send(input.value);});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('mic').addEventListener('click',()=>{
+ if(!SpeechRecognition){const m='Voice recognition is not available in this browser. You can still type messages.';add(m,'jarvis');speak(m);return;}
+ const rec=new SpeechRecognition();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onstart=()=>{document.getElementById('mic').textContent='Listening…';};
+ rec.onresult=e=>send(e.results[0][0].transcript);
+ rec.onerror=()=>{const m='I could not hear that. Check microphone permission and try again.';add(m,'jarvis');speak(m);};
+ rec.onend=()=>{document.getElementById('mic').textContent='🎙 Talk to JARVIS';};
+ rec.start();
+});
+</script>
+</body>
+</html>
