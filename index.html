@@ -1,66 +1,308 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#061225">
-<title>JARVIS</title>
+<title>JARVIS - Personal Assistant</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 32%,#103a68 0,#07182e 38%,#030812 78%);color:#eaf6ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:850px;margin:auto;padding:24px 18px 40px}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1c5b91;padding:8px 0 18px}
-h1{margin:0;letter-spacing:.18em;color:#66d9ff;font-size:clamp(28px,6vw,44px);text-shadow:0 0 18px #168bff}
-.status{font-size:12px;color:#6ef0b0;letter-spacing:.12em}
-.core{width:190px;height:190px;margin:34px auto 24px;border:2px solid #24baff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 20px #087dce, inset 0 0 28px #087dce;position:relative}
-.core:before,.core:after{content:"";position:absolute;inset:12px;border:1px dashed #65dfff;border-radius:50%;animation:spin 18s linear infinite}
-.core:after{inset:27px;border-style:solid;opacity:.45;animation-direction:reverse}
-.core span{font-size:28px;font-weight:700;letter-spacing:.12em;color:#8ceaff;text-shadow:0 0 16px #00aaff}
-@keyframes spin{to{transform:rotate(360deg)}}
-.panel{background:#08182be8;border:1px solid #17649b;border-radius:18px;padding:16px;box-shadow:0 0 24px #0065a522}
-#log{min-height:130px;max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.msg{padding:11px 13px;border-radius:12px;line-height:1.4;white-space:pre-wrap}
-.jarvis{background:#0c2944;border:1px solid #1a689d}
-.user{background:#123c5e;align-self:flex-end;max-width:90%}
-.controls{display:flex;gap:10px;margin-top:14px}
-input{flex:1;min-width:0;background:#031020;color:white;border:1px solid #276b9a;border-radius:12px;padding:14px;font-size:16px}
-button{border:1px solid #39bfff;background:#0b4771;color:white;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:650}
-#mic{width:100%;margin-top:10px;background:linear-gradient(90deg,#07528a,#087eaa)}
-.note{font-size:12px;line-height:1.5;color:#a9c9df;margin-top:16px}
+:root {
+  color-scheme: dark;
+  --blue: #20baff;
+  --panel: #07182b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 18%, #103b65, #07182b 55%, #030812);
+  font-family: system-ui, sans-serif;
+  color: #eaf6ff;
+  padding: 20px;
+}
+main { max-width: 900px; margin: auto; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1b5b83;
+  padding: 12px 4px 20px;
+}
+h1 {
+  margin: 0;
+  color: #70d7ff;
+  font-size: 38px;
+  letter-spacing: .14em;
+  text-shadow: 0 0 18px #168bff;
+}
+.status { color: #83e6ff; font-size: 12px; }
+.core-wrap { display: flex; justify-content: center; padding: 35px 0; }
+.core {
+  width: 170px;
+  height: 170px;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 25px #008dff88, inset 0 0 25px #008dff44;
+  position: relative;
+}
+.core:before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px dashed #58caff;
+  border-radius: 50%;
+  animation: spin 18s linear infinite;
+}
+.core span { font-size: 22px; font-weight: 800; color: #8ceaff; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.panel {
+  background: var(--panel);
+  border: 1px solid #1675a8;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 0 24px #007bce22;
+}
+#log {
+  min-height: 190px;
+  max-height: 42vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.msg {
+  padding: 12px 14px;
+  border-radius: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.jarvis { background: #102d48; border: 1px solid #1c638b; }
+.user {
+  background: #0b4770;
+  border: 1px solid #2789c0;
+  align-self: flex-end;
+  max-width: 90%;
+}
+.controls { display: flex; gap: 10px; margin-top: 14px; }
+input {
+  flex: 1;
+  min-width: 0;
+  background: #031020;
+  color: white;
+  border: 1px solid #276b9a;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 16px;
+}
+button {
+  background: #0877bd;
+  color: white;
+  border: 1px solid #39bfff;
+  border-radius: 12px;
+  padding: 13px 17px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#mic { width: 100%; margin-top: 10px; }
+button:disabled { opacity: .6; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.quick button { background: #0b2943; font-size: 13px; }
+.note { font-size: 12px; line-height: 1.5; color: #9bb8ce; }
 </style>
 </head>
 <body>
 <main>
-<header><h1>JARVIS</h1><div class="status">● INTERFACE ONLINE</div></header>
-<div class="core"><span>J.A.R.V.I.S.</span></div>
+<header>
+  <div>
+    <h1>JARVIS</h1>
+    <div class="status">● PERSONAL ASSISTANT ONLINE</div>
+  </div>
+  <div class="status" id="clock">--:--</div>
+</header>
+
+<div class="core-wrap">
+  <div class="core"><span>J.A.R.V.I.S.</span></div>
+</div>
+
 <section class="panel">
   <div id="log" aria-live="polite">
-    <div class="msg jarvis">Hello. I am JARVIS. Type a message or tap the microphone to test voice input.</div>
+    <div class="msg jarvis">
+      Hello. I am JARVIS. Your personal assistant is ready. What can I help you with?
+    </div>
   </div>
-  <form id="form" class="controls">
-    <input id="message" autocomplete="off" placeholder="Ask JARVIS something…" aria-label="Message">
+
+  <form class="controls" id="form">
+    <input id="message" autocomplete="off"
+      placeholder="Ask JARVIS something..." aria-label="Message">
     <button type="submit">Send</button>
   </form>
-  <button id="mic">🎙 Talk to JARVIS</button>
-  <p class="note">Voice input depends on Safari support and microphone permission. This starter tests speaking and listening; its AI brain has not been connected yet. Keep this page open while testing.</p>
+
+  <button id="mic" type="button">🎙 Talk to JARVIS</button>
+
+  <div class="quick">
+    <button type="button" data-command="What time is it?">Time</button>
+    <button type="button" data-command="What is today's date?">Date</button>
+    <button type="button" data-command="Help">Help</button>
+    <button type="button" data-command="Tell me a fun fact">Fun fact</button>
+  </div>
+
+  <p class="note" id="voiceNote">
+    Voice recognition depends on browser support. You can also use your iPad keyboard microphone to dictate.
+  </p>
 </section>
 </main>
+
 <script>
-const log=document.getElementById('log'), input=document.getElementById('message');
-function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function speak(text){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1; speechSynthesis.speak(u);}}
-async function send(text){text=text.trim();if(!text)return;add(text,'user');input.value='';try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const data=await r.json();const reply=data.reply||data.error||'I could not process that.';add(reply,'jarvis');speak(reply);}catch(e){const reply='I cannot reach the JARVIS server yet. Please make sure the app server is running.';add(reply,'jarvis');speak(reply);}}
-document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();send(input.value);});
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-document.getElementById('mic').addEventListener('click',()=>{
- if(!SpeechRecognition){const m='Voice recognition is not available in this browser. You can still type messages.';add(m,'jarvis');speak(m);return;}
- const rec=new SpeechRecognition();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;
- rec.onstart=()=>{document.getElementById('mic').textContent='Listening…';};
- rec.onresult=e=>send(e.results[0][0].transcript);
- rec.onerror=()=>{const m='I could not hear that. Check microphone permission and try again.';add(m,'jarvis');speak(m);};
- rec.onend=()=>{document.getElementById('mic').textContent='🎙 Talk to JARVIS';};
- rec.start();
+const log = document.getElementById("log");
+const input = document.getElementById("message");
+const mic = document.getElementById("mic");
+const voiceNote = document.getElementById("voiceNote");
+const clock = document.getElementById("clock");
+
+function updateClock() {
+  clock.textContent = new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+function add(text, who = "jarvis") {
+  const el = document.createElement("div");
+  el.className = "msg " + who;
+  el.textContent = text;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+}
+
+function answer(question) {
+  const q = question.trim();
+  const s = q.toLowerCase();
+
+  if (s.includes("time")) {
+    return "The time is " +
+      new Date().toLocaleTimeString([], {
+        hour: "numeric", minute: "2-digit"
+      });
+  }
+
+  if (s.includes("date") || s.includes("today") || s.includes("day")) {
+    return "Today is " +
+      new Date().toLocaleDateString([], {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+  }
+
+  if (s === "help" || s.includes("what can you do")) {
+    return "I can tell you the time and date, do basic calculations, and search the web. Try asking me a question!";
+  }
+
+  if (s.includes("fun fact")) {
+    return "Fun fact: A day on Venus is longer than a year on Venus!";
+  }
+
+  if (s.startsWith("search for ")) {
+    const term = q.slice(11).trim();
+    window.open(
+      "https://www.google.com/search?q=" + encodeURIComponent(term),
+      "_blank"
+    );
+    return "I opened a web search for " + term;
+  }
+
+  const math = q.replace(/what is|calculate|equals/gi, "").trim();
+
+  if (/^[0-9+\-*/().%\s]+$/.test(math) && /[+\-*/%]/.test(math)) {
+    try {
+      const result = Function('"use strict";return (' + math + ')')();
+      if (Number.isFinite(result)) return "The answer is " + result;
+    } catch (e) {}
+  }
+
+  return "I can answer time and date questions, calculate simple sums, and open web searches. My full AI brain has not been connected yet.";
+}
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = input.value.trim();
+  if (!q) return;
+  add(q, "user");
+  input.value = "";
+  add(answer(q));
 });
+
+document.querySelectorAll("[data-command]").forEach(button => {
+  button.addEventListener("click", () => {
+    const q = button.dataset.command;
+    add(q, "user");
+    add(answer(q));
+  });
+});
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    mic.textContent = "🔴 Listening...";
+    voiceNote.textContent = "Listening. Speak now, then wait.";
+  };
+
+  recognition.onresult = event => {
+    const transcript = event.results[0][0].transcript;
+    if (transcript) {
+      input.value = transcript;
+      add(transcript, "user");
+      add(answer(transcript));
+    }
+  };
+
+  recognition.onerror = event => {
+    const errors = {
+      "not-allowed": "Microphone permission was denied.",
+      "no-speech": "No speech was detected. Try again.",
+      "network": "The speech recognition service could not connect.",
+      "service-not-allowed": "This browser does not support this recognition service."
+    };
+    voiceNote.textContent =
+      errors[event.error] || "Voice recognition failed. Try keyboard dictation.";
+  };
+
+  recognition.onend = () => {
+    mic.textContent = "🎙 Talk to JARVIS";
+  };
+
+  mic.addEventListener("click", () => {
+    try {
+      recognition.start();
+    } catch (e) {
+      voiceNote.textContent =
+        "Could not start voice recognition. Try again or use keyboard dictation.";
+    }
+  });
+
+} else {
+  mic.disabled = true;
+  mic.textContent = "Voice recognition unavailable";
+  voiceNote.textContent =
+    "This browser does not support JARVIS voice recognition. Use the microphone on your iPad keyboard to dictate.";
+}
 </script>
 </body>
 </html>
+
